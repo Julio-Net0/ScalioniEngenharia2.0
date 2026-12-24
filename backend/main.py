@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from backend.core.config import settings
+from backend.core.config import INSECURE_SECRET_KEYS, settings
 from backend.core.security import limiter
 from backend.interfaces.routers import (
     admin,
@@ -23,6 +23,8 @@ async def lifespan(app: FastAPI):
     import sys
     import os
     if "pytest" not in sys.modules or os.getenv("FORCE_STARTUP_VALIDATION") == "true":
+        if not settings.debug and settings.secret_key.strip() in INSECURE_SECRET_KEYS:
+            raise RuntimeError("SECRET_KEY must be set to a private value")
         if not settings.mp_access_token:
             raise RuntimeError("MP_ACCESS_TOKEN is required")
         if not settings.mp_webhook_secret:

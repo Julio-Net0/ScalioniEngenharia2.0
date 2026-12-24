@@ -49,7 +49,7 @@ A topologia de execução após o deploy segue o fluxo abaixo:
    ```
 4. Adicione as variáveis de ambiente necessárias em **Environment**:
    * `DATABASE_URL`: URI obtida no Neon.
-   * `SECRET_KEY`: Chave secreta de produção.
+   * `SECRET_KEY`: Chave secreta de produção (`openssl rand -hex 32`). O backend não inicia com valores de exemplo.
    * `MP_ACCESS_TOKEN`: Token de produção do Mercado Pago.
    * `MP_WEBHOOK_SECRET`: Segredo de webhooks do Mercado Pago.
    * `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD`: E-mail SMTP de produção.
@@ -66,7 +66,8 @@ A topologia de execução após o deploy segue o fluxo abaixo:
 2. Configure as seguintes variáveis em **Environment Variables**:
    * `NEXT_PUBLIC_API_URL`: URL pública de produção do Backend na Render (ex: `https://scalioni-backend.onrender.com`).
    * `INTERNAL_API_URL`: Mesmo valor da URL pública.
-   * `NEXT_PUBLIC_JWT_SECRET`: Mesma `SECRET_KEY` configurada no backend.
+   * `JWT_SECRET`: Mesma `SECRET_KEY` configurada no backend. Sem ela o painel admin fica bloqueado. Nunca use o prefixo `NEXT_PUBLIC_`.
+   * `NEXT_PUBLIC_MAPS_EMBED_URL`: URL de incorporação do Google Maps usada na página de contato.
    * `NEXT_PUBLIC_WHATSAPP`: Telefone para o botão de chat.
 
 ---

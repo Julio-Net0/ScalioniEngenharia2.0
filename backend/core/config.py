@@ -4,6 +4,19 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+# Valores publicados no repositório: qualquer pessoa pode assinar tokens com eles.
+INSECURE_SECRET_KEYS = frozenset(
+    {
+        "",
+        "change-me-in-production",
+        "dev-secret-key",
+        "dev-secret-key-at-least-thirty-two-chars",
+        "mude-este-valor-em-producao",
+        "sua-chave-secreta-aqui",
+    }
+)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

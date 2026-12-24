@@ -2,9 +2,13 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
 
-const SECRET = new TextEncoder().encode(
-    process.env.NEXT_PUBLIC_JWT_SECRET ?? 'dev-secret-key'
-)
+// Somente servidor: nunca use o prefixo NEXT_PUBLIC_ nem um valor padrão aqui.
+// Sem JWT_SECRET, nenhum token é aceito.
+function getSecret(): Uint8Array {
+    const secret = process.env.JWT_SECRET
+    if (!secret) throw new Error('JWT_SECRET não configurado')
+    return new TextEncoder().encode(secret)
+}
 
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl
@@ -20,8 +24,12 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL('/admin/login', request.url))
     }
 
+    if (!process.env.JWT_SECRET) {
+        console.error('JWT_SECRET não configurado: acesso ao admin bloqueado')
+    }
+
     try {
-        await jwtVerify(token, SECRET)
+        await jwtVerify(token, getSecret())
         return NextResponse.next()
     } catch {
         const response = NextResponse.redirect(new URL('/admin/login', request.url))

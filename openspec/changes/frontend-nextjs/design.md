@@ -227,7 +227,7 @@ export async function middleware(request: NextRequest) {
   if (!token) return NextResponse.redirect(new URL('/admin/login', request.url))
   
   try {
-    await jwtVerify(token, new TextEncoder().encode(process.env.NEXT_PUBLIC_JWT_SECRET ?? 'dev'))
+    await jwtVerify(token, new TextEncoder().encode(process.env.JWT_SECRET))
     return NextResponse.next()
   } catch {
     return NextResponse.redirect(new URL('/admin/login', request.url))
@@ -273,7 +273,7 @@ CMD ["node", "server.js"]
 NEXT_PUBLIC_API_URL=http://localhost:8000
 NEXT_PUBLIC_WHATSAPP=5511999999999
 NEXT_PUBLIC_MAPS_EMBED_URL=https://maps.google.com/...
-NEXT_PUBLIC_JWT_SECRET=dev-secret-key   # mesmo valor de SECRET_KEY no backend
+JWT_SECRET=<valor-de-SECRET_KEY>   # mesmo valor de SECRET_KEY no backend
 ```
 
 ## Referências Visuais
