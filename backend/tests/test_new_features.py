@@ -427,3 +427,36 @@ async def test_startup_validation_raises_runtime_error(monkeypatch):
         # Restaura
         settings.mp_access_token = orig_token
 
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("secret", ["", "change-me-in-production", "mude-este-valor-em-producao"])
+async def test_startup_rejeita_secret_key_publica(monkeypatch, secret):
+    """Fora do modo debug, o app não inicia com SECRET_KEY publicada no repositório."""
+    from backend.core.config import settings
+    from backend.main import lifespan
+
+    monkeypatch.setenv("FORCE_STARTUP_VALIDATION", "true")
+    monkeypatch.setattr(settings, "debug", False)
+    monkeypatch.setattr(settings, "secret_key", secret)
+
+    with pytest.raises(RuntimeError, match="SECRET_KEY"):
+        async with lifespan(None):
+            pass
+
+
+@pytest.mark.asyncio
+async def test_startup_aceita_secret_key_privada(monkeypatch):
+    from backend.core.config import settings
+    from backend.main import lifespan
+
+    monkeypatch.setenv("FORCE_STARTUP_VALIDATION", "true")
+    monkeypatch.setattr(settings, "debug", False)
+    monkeypatch.setattr(settings, "secret_key", "valor-privado-apenas-para-este-teste")
+    monkeypatch.setattr(settings, "mp_access_token", "teste")
+    monkeypatch.setattr(settings, "mp_webhook_secret", "teste")
+    monkeypatch.setattr(settings, "smtp_user", "teste")
+    monkeypatch.setattr(settings, "smtp_password", "teste")
+
+    async with lifespan(None):
+        pass
